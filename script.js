@@ -5,14 +5,29 @@ const clockCircle = document.getElementById("clockCircle");
 
 let isT1Visible = true;
 let lastTime = "";
+let isAudioUnlocked = false; // Track if mobile has blessed the audio
 
-// Unlock audio on first click (browser restriction fix)
-document.addEventListener("click", () => {
+// 📱 MOBILE & DESKTOP AUDIO UNLOCKER
+// We use both 'click' and 'touchstart' for maximum compatibility
+const unlockAudio = () => {
+    if (isAudioUnlocked) return;
+
     tickSound.play().then(() => {
         tickSound.pause();
         tickSound.currentTime = 0;
+        isAudioUnlocked = true;
+        console.log("Audio successfully unlocked for mobile");
+        
+        // Remove listeners once unlocked to save resources
+        document.removeEventListener("click", unlockAudio);
+        document.removeEventListener("touchstart", unlockAudio);
+    }).catch(err => {
+        console.error("Audio unlock failed:", err);
     });
-}, { once: true });
+};
+
+document.addEventListener("click", unlockAudio);
+document.addEventListener("touchstart", unlockAudio);
 
 function updateClock() {
     const now = new Date();
@@ -20,18 +35,23 @@ function updateClock() {
 
     if (timeStr !== lastTime) {
 
-        // 🔊 Play Tick
-        tickSound.currentTime = 0;
-        tickSound.volume = 0.3;
-        tickSound.play();
+        // 🔊 Play Tick (Only if unlocked or browser allows)
+        if (isAudioUnlocked || tickSound.paused) {
+            tickSound.currentTime = 0;
+            tickSound.volume = 0.3;
+            // Catching error here prevents the script from breaking if mobile blocks it
+            tickSound.play().catch(() => {
+                console.log("Waiting for user interaction to play sound...");
+            });
+        }
 
         // ✨ Glow Pulse Effect
         clockCircle.classList.add("clock-pulse");
-setTimeout(() => {
-    clockCircle.classList.remove("clock-pulse");
-}, 120);
+        setTimeout(() => {
+            clockCircle.classList.remove("clock-pulse");
+        }, 120);
 
-        // 🔄 Morph Transition (YOUR ORIGINAL LOGIC PRESERVED)
+        // 🔄 Morph Transition
         if (isT1Visible) {
             t2.textContent = timeStr;
             t1.style.opacity = "0";
@@ -56,4 +76,5 @@ t1.textContent = new Date().toTimeString().split(' ')[0];
 t1.style.opacity = "1";
 t2.style.opacity = "0";
 
-setInterval(updateClock, 200);
+// High frequency check to ensure the second transition is snappy
+setInterval(updateClock, 100);
