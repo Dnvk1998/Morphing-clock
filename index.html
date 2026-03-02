@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Round Morphing Clock</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.vectorstock.com/i/1000v/26/68/clock-on-black-background-vector-3122668.jpg" rel=" icon">
+</head>
+<body>
+
+    <div class="clock-circle" id="clockCircle">
+        <div id="clock-container">
+            <div id="time1" class="time"></div>
+            <div id="time2" class="time"></div>
+        </div>
+    </div>
+
+    <!-- Tick Sound -->
+    <audio id="tickSound" src="clock-ticking.mp3" preload="auto"></audio>
+
+    <svg style="display: none;">
+        <defs>
+            <filter id="threshold">
+                <feColorMatrix in="SourceGraphic" type="matrix" 
+                    values="1 0 0 0 0
+                            0 1 0 0 0
+                            0 0 1 0 0
+                            0 0 0 255 -140" />
+            </filter>
+        </defs>
+    </svg>
+
+    <script src="script.js"></script>
+</body>
+</html>
